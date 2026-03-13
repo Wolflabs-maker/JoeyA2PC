@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFLIX | Friends A2 - Joey's Dinner Date</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --netflix-red: #e50914;
+            --bg-black: #050505;
+            --card-gray: #121212;
+            --subject-white: #ffffff;
+            --aux-red: #ff3e3e; /* Was/Were */
+            --verb-ing: #10b981; /* Green for progress */
+            --object-gold: #fbbf24;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-black);
+            color: #f5f5f5;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Cinematic Hero Banner */
+        .hero-banner {
+            height: 85vh;
+            background: linear-gradient(to top, var(--bg-black) 8%, transparent 40%),
+                        linear-gradient(to right, var(--bg-black) 18%, transparent 65%),
+                        url('https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .top10-badge {
+            background: #e50914;
+            color: white;
+            padding: 2px 8px;
+            font-weight: 900;
+            font-size: 11px;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
+        }
+
+        /* WOLFLIX A2 Visual Grammar HUD */
+        .hud-grammar {
+            border-left: 5px solid var(--netflix-red);
+            background: linear-gradient(90deg, rgba(229, 9, 20, 0.1), transparent);
+        }
+        .vg-s { color: var(--subject-white); font-weight: 900; }
+        .vg-a { color: var(--aux-red); font-weight: bold; text-shadow: 0 0 8px rgba(255, 62, 62, 0.3); } 
+        .vg-v { color: var(--verb-ing); font-weight: bold; border-bottom: 2px solid var(--verb-ing); } 
+        .vg-o { color: var(--object-gold); font-style: italic; }
+
+        .module-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .module-card:hover {
+            transform: scale(1.12) translateY(-10px);
+            z-index: 50;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .netflix-btn {
+            background-color: white;
+            color: black;
+            padding: 0.9rem 2.2rem;
+            border-radius: 4px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+        .netflix-btn:hover { background: #d30010; color: white; transform: scale(1.05); }
+        .netflix-btn.secondary {
+            background-color: rgba(109, 109, 110, 0.6);
+            color: white;
+            backdrop-filter: blur(8px);
+        }
+
+        /* HIGH VISIBILITY ACTION BUTTON */
+        .primary-action-btn {
+            background-color: var(--netflix-red);
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 4px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            font-size: 16px;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .primary-action-btn:hover {
+            background-color: #ff0f1a;
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(229, 9, 20, 0.6);
+        }
+        .primary-action-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(229, 9, 20, 0.7); }
+            100% { box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); }
+        }
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        .progress-bar-fill {
+            transition: width 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+            background: linear-gradient(90deg, #b20710, #ff1f1f);
+        }
+
+        .option-btn {
+            background: rgba(30, 30, 30, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            border-radius: 6px;
+            text-align: left;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .option-btn:hover {
+            background: white;
+            color: black;
+            transform: translateX(10px);
+        }
+
+        .syntax-tile {
+            background: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            font-weight: 700;
+            font-style: italic;
+        }
+        .syntax-tile:hover {
+            border-color: var(--netflix-red);
+            background: #252525;
+        }
+
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scanner-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--netflix-red);
+            box-shadow: 0 0 15px var(--netflix-red);
+            animation: scan 2.5s infinite linear;
+            z-index: 10;
+        }
+
+        .modal-blur {
+            backdrop-filter: blur(25px);
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        /* Drama Meter */
+        .drama-meter-bg {
+            height: 8px;
+            background: #333;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .drama-meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff3300);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 px-8 py-6 flex justify-between items-center transition-all duration-300">
+        <div class="flex items-center gap-12">
+            <h1 class="text-3xl font-black text-[#e50914] tracking-tighter uppercase italic select-none">Wolflix</h1>
+            <ul class="hidden lg:flex gap-8 text-[13px] font-bold text-gray-300">
+                <li class="text-white cursor-pointer">Home</li>
+                <li class="hover:text-white cursor-pointer transition">Missions</li>
+                <li class="hover:text-white cursor-pointer transition">Ranking</li>
+                <li class="hover:text-white cursor-pointer transition">My List</li>
+            </ul>
+        </div>
+        <div class="flex items-center gap-8">
+            <i class="fa-solid fa-magnifying-glass text-xl cursor-pointer hover:text-red-500 transition"></i>
+            <div class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-9 h-9 bg-emerald-600 rounded-sm flex items-center justify-center font-black text-xs shadow-lg group-hover:ring-2 ring-white transition">A2</div>
+                <i class="fa-solid fa-caret-down text-[10px] text-gray-400 group-hover:text-white"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+        <!-- Hero Section -->
+        <section class="hero-banner relative flex items-center px-8 md:px-20">
+            <div class="max-w-4xl mt-16">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="top10-badge uppercase tracking-tighter italic">Top 10</div>
+                    <span class="text-xs font-black text-white tracking-[0.4em] uppercase">#1 Grammar Series Today</span>
+                </div>
+                <h3 class="text-6xl md:text-[9rem] font-black italic mb-2 tracking-tighter uppercase leading-[0.8] text-white">Friends</h3>
+                <div class="flex items-center gap-6 mb-8 text-sm font-bold">
+                    <span class="text-emerald-400">99% Relevant</span>
+                    <span class="text-gray-400">Season 10 Episode 09</span>
+                    <span class="border border-white/40 px-2 py-0.5 text-[10px] rounded uppercase">CEFR A2</span>
+                    <span class="border border-white/40 px-2 py-0.5 text-[10px] rounded uppercase">Past Continuous</span>
+                </div>
+                <p class="text-lg md:text-2xl text-gray-100 mb-10 leading-relaxed font-medium max-w-2xl shadow-black drop-shadow-lg">
+                    Joey <span class="text-red-500 font-black italic">was having</span> an amazing date until Sarah reached for his fries. 
+                    He <span class="text-red-500 font-black italic">wasn't sharing</span> his food. 
+                    Master actions in progress in the past with the Central Perk crew!
+                </p>
+                <div class="flex gap-4">
+                    <button onclick="initSession('radar')" class="netflix-btn">
+                        <i class="fa-solid fa-play text-2xl"></i> Start Sync
+                    </button>
+                    <button onclick="initSession('simulation')" class="netflix-btn secondary">
+                        <i class="fa-solid fa-circle-info text-2xl"></i> Details
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Rows -->
+        <main class="px-8 md:px-20 -mt-36 relative z-10 pb-24 space-y-20">
+            <section>
+                <h4 class="text-2xl font-black mb-8 flex items-center gap-3 uppercase italic tracking-tighter">
+                    <span class="text-red-600">|</span> Episode Missions: Joey Doesn't Share
+                </h4>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                    <div onclick="initSession('radar')" class="module-card group bg-zinc-900/80 rounded p-1">
+                        <div class="aspect-video bg-zinc-900 rounded overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition">
+                                <i class="fa-solid fa-satellite-dish text-4xl text-white opacity-0 group-hover:opacity-100 transition transform scale-50 group-hover:scale-100"></i>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[12px] font-black uppercase text-red-600 mb-1 tracking-widest">E01: Flashback Recon</p>
+                            <p class="text-[10px] text-gray-500 font-bold uppercase">Context Verification</p>
+                        </div>
+                    </div>
+                    <div onclick="initSession('syntax')" class="module-card group bg-zinc-900/80 rounded p-1">
+                        <div class="aspect-video bg-zinc-900 rounded overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1464349172904-954999719323?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition">
+                                <i class="fa-solid fa-code text-4xl text-white opacity-0 group-hover:opacity-100 transition transform scale-50 group-hover:scale-100"></i>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[12px] font-black uppercase text-red-600 mb-1 tracking-widest">E02: Script Builder</p>
+                            <p class="text-[10px] text-gray-500 font-bold uppercase">Actions in Progress</p>
+                        </div>
+                    </div>
+                    <div onclick="initSession('bug')" class="module-card group bg-zinc-900/80 rounded p-1">
+                        <div class="aspect-video bg-zinc-900 rounded overflow-hidden relative">
+                            <div class="scanner-line"></div>
+                            <img src="https://images.unsplash.com/photo-1585238341267-7cd7243aef73?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-40 group-hover:opacity-90 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition">
+                                <i class="fa-solid fa-bug text-4xl text-white opacity-0 group-hover:opacity-100 transition"></i>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[12px] font-black uppercase text-red-600 mb-1 tracking-widest">E03: Continuity Error</p>
+                            <p class="text-[10px] text-gray-500 font-bold uppercase">Glitch Scanner</p>
+                        </div>
+                    </div>
+                    <div onclick="initSession('simulation')" class="module-card group bg-zinc-900/80 rounded p-1 border-2 border-red-600/50 scale-105 shadow-[0_0_20px_rgba(229,9,20,0.3)]">
+                        <div class="aspect-video bg-zinc-900 rounded overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition">
+                                <i class="fa-solid fa-headset text-4xl text-white opacity-0 group-hover:opacity-100 transition transform scale-50 group-hover:scale-100"></i>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[12px] font-black uppercase text-red-600 mb-1 tracking-widest">E04: Director Lab</p>
+                            <p class="text-[10px] text-gray-500 font-bold uppercase">Interactive Simulation V2</p>
+                        </div>
+                    </div>
+                    <div onclick="initSession('arena')" class="module-card group bg-zinc-900/80 rounded p-1">
+                        <div class="aspect-video bg-zinc-900 rounded overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=400&q=80" class="w-full h-full object-cover opacity-50 group-hover:opacity-100 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-transparent transition">
+                                <i class="fa-solid fa-fire text-4xl text-red-600 opacity-0 group-hover:opacity-100 transition transform scale-50 group-hover:scale-100 shadow-xl"></i>
+                            </div>
+                        </div>
+                        <div class="p-3">
+                            <p class="text-[12px] font-black uppercase text-red-600 mb-1 tracking-widest">E05: The Arena</p>
+                            <p class="text-[10px] text-gray-500 font-bold uppercase">Final Oral Production</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visual Grammar HUD -->
+            <section class="hud-grammar p-12 flex flex-col md:flex-row items-center gap-16 rounded shadow-2xl bg-zinc-900/20">
+                <div class="flex-grow">
+                    <h5 class="mono text-[11px] text-red-500 mb-6 font-bold tracking-[0.6em] uppercase italic">Visual Grammar Architecture: Past Continuous</h5>
+                    <div class="flex gap-12">
+                        <div class="group"><span class="vg-s text-2xl">ACTOR</span> <span class="text-[10px] text-gray-500 uppercase block font-black mt-2 tracking-widest">Subject</span></div>
+                        <div class="group"><span class="vg-a text-2xl">AUX</span> <span class="text-[10px] text-gray-500 uppercase block font-black mt-2 tracking-widest">Was / Were</span></div>
+                        <div class="group"><span class="vg-v text-2xl">PROGRESS</span> <span class="text-[10px] text-gray-500 uppercase block font-black mt-2 tracking-widest">Verb-ing</span></div>
+                    </div>
+                </div>
+                <div class="flex gap-12 text-center border-l border-white/10 pl-16">
+                    <div><p class="mono text-[10px] text-gray-500 uppercase mb-1">Session XP</p><p id="total-xp-display" class="text-5xl font-black italic tracking-tighter">0</p></div>
+                    <div class="w-[1px] h-14 bg-white/10 self-center"></div>
+                    <div><p class="mono text-[10px] text-gray-500 uppercase mb-1">Status</p><p class="text-4xl font-black italic tracking-tighter text-emerald-500 uppercase">A2 Ready</p></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- EXERCISE OVERLAY -->
+    <div id="exercise-overlay" class="fixed inset-0 z-[100] modal-blur hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-6xl flex flex-col h-[92vh] bg-black/80 rounded-sm border border-white/10 shadow-2xl overflow-hidden relative">
+            <header class="flex justify-between items-center px-10 py-8">
+                <div class="flex items-center gap-8">
+                    <div class="w-16 h-16 bg-red-600 rounded flex items-center justify-center font-black text-3xl italic shadow-[0_0_30px_rgba(229,9,20,0.4)]">W</div>
+                    <div>
+                        <span id="module-tag" class="text-[11px] font-black text-red-500 uppercase tracking-[0.4em]">SEASON 01 MISSION</span>
+                        <h2 id="module-sub" class="text-3xl font-black uppercase italic tracking-tighter text-white">Starting Sync...</h2>
+                    </div>
+                </div>
+                <button onclick="exitSession()" class="text-white opacity-40 hover:opacity-100 transition p-2">
+                    <i class="fa-solid fa-xmark text-5xl font-thin"></i>
+                </button>
+            </header>
+
+            <div class="w-full h-1 bg-white/10 mb-12">
+                <div id="progress-fill" class="progress-bar-fill h-full w-0 shadow-[0_0_20px_#e50914]"></div>
+            </div>
+
+            <div id="exercise-content" class="flex-grow flex flex-col items-center justify-center relative px-10 overflow-y-auto">
+                <!-- Injected via JS -->
+            </div>
+
+            <div id="feedback-tray" class="h-32 flex flex-col items-center justify-center">
+                <!-- Feedback Injected -->
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPLETION SCREEN -->
+    <div id="completion-overlay" class="fixed inset-0 z-[110] bg-black hidden flex flex-col items-center justify-center text-center p-8">
+        <div class="max-w-xl w-full">
+            <h2 class="text-red-600 text-sm font-black tracking-[0.6em] uppercase mb-8 italic">Episode Sync Complete</h2>
+            <h3 class="text-8xl font-black italic uppercase tracking-tighter mb-4 text-white">Grand Master</h3>
+            <p class="text-gray-400 mb-16 uppercase mono text-[11px] tracking-[0.4em] leading-loose">Mission Status: Joey doesn't share food!</p>
+            
+            <div class="grid grid-cols-2 gap-px bg-zinc-800 border border-zinc-800 mb-16 shadow-2xl">
+                <div class="bg-black p-14">
+                    <p class="text-[11px] text-gray-500 uppercase mono mb-2 tracking-widest font-black">Accuracy</p>
+                    <p id="final-accuracy" class="text-7xl font-black italic text-white">100%</p>
+                </div>
+                <div class="bg-black p-14">
+                    <p class="text-[11px] text-gray-500 uppercase mono mb-2 tracking-widest font-black">XP Gained</p>
+                    <p id="final-xp" class="text-7xl font-black italic text-red-600">+500</p>
+                </div>
+            </div>
+
+            <button onclick="exitSession()" class="primary-action-btn animate-pulse-glow w-full justify-center py-7">
+                Proceed to Next Season <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const database = {
+            radar: [
+                { 
+                    type: 'radar', 
+                    question: 'RECON: The Start of the Date', 
+                    instruction: 'What was Joey doing before the incident?',
+                    icon: 'fa-utensils', 
+                    options: [
+                        {text: 'He was having a great time with Sarah.', status: 'alive'},
+                        {text: 'He was hating the stuffed clams.', status: 'dead'},
+                        {text: 'He was waiting for Phoebe at Central Perk.', status: 'dead'}
+                    ] 
+                },
+                { 
+                    type: 'radar', 
+                    question: 'RECON: Sarah\'s Action', 
+                    instruction: 'What was Sarah doing when Joey got angry?',
+                    icon: 'fa-hand-pointer', 
+                    options: [
+                        {text: 'She reaching for his fries.', status: 'dead'},
+                        {text: 'She was reaching for Joey\'s fries.', status: 'alive'},
+                        {text: 'She were taking his dessert.', status: 'dead'}
+                    ] 
+                }
+            ],
+            syntax: [
+                { type: 'syntax', starter: 'Background Context...', target: 'They were having a great dinner date.', tiles: ['date.', 'dinner', 'great', 'a', 'having', 'were', 'They'] },
+                { type: 'syntax', starter: 'Joey\'s Action...', target: 'He was eating his stuffed clams.', tiles: ['clams.', 'stuffed', 'his', 'eating', 'was', 'He'] }
+            ],
+            bug: [
+                { type: 'bug', sentence: 'They was having dinner at the restaurant.', target: 'was', feedback: 'Director: Use WERE for plural actors (They/We/You).' },
+                { type: 'bug', sentence: 'She reaching for his fries during the date.', target: 'reaching', feedback: 'Director: Past Continuous sentences need WAS or WERE.' }
+            ],
+            simulation: [
+                { 
+                    type: 'simulation', 
+                    scenario: 'Phoebe\'s Interrogation', 
+                    prompt: '"So Joey, tell me exactly what was happening at the table. Why did you scream?"', 
+                    directorNote: "Explain the action in progress to justify your reaction.",
+                    dramaLevel: 40,
+                    choices: [
+                        { 
+                            intent: 'Factual', 
+                            label: 'Describe Sarah', 
+                            starter: 'Well, <span class="vg-s">she</span> <span class="vg-a">was</span> <span class="vg-v">taking</span> my fries like they were hers!',
+                            directorFeedback: "Good! You used grammar to show the crime was in progress."
+                        },
+                        { 
+                            intent: 'Defensive', 
+                            label: 'Describe Joey', 
+                            starter: 'Phoebe, <span class="vg-s">I</span> <span class="vg-a">was</span> <span class="vg-v">protecting</span> my property. She made a move!',
+                            directorFeedback: "Excellent. Shows Joey in the middle of a defensive action."
+                        },
+                        { 
+                            intent: 'Confused', 
+                            label: 'Describe the Vibe', 
+                            starter: 'Honestly, <span class="vg-s">we</span> <span class="vg-a">were</span> <span class="vg-v">eating</span> peacefully until the reach happened.',
+                            directorFeedback: "Great contrast between peace and chaos."
+                        }
+                    ]
+                },
+                { 
+                    type: 'simulation', 
+                    scenario: 'The Confrontation with Sarah', 
+                    prompt: '"Joey, it was just one fry! Why are you so mad?"', 
+                    directorNote: "Be firm. Explain what you were thinking at the moment.",
+                    dramaLevel: 70,
+                    choices: [
+                        { 
+                            intent: 'Philosophical', 
+                            label: 'Joey\'s Thought', 
+                            starter: 'I <span class="vg-a">was</span> <span class="vg-v">thinking</span> you were the one, but fries are a boundary!',
+                            directorFeedback: "Deep and grammatically perfect. The Director loved the drama!"
+                        },
+                        { 
+                            intent: 'Pragmatic', 
+                            label: 'The Golden Rule', 
+                            starter: 'Listen, <span class="vg-s">Joey</span> <span class="vg-a">wasn\'t</span> <span class="vg-v">sharing</span> food when he was a kid, and he isn\'t now!',
+                            directorFeedback: "Joey talking about himself in the third person? Classic!"
+                        },
+                        { 
+                            intent: 'Aggressive', 
+                            label: 'The Climax', 
+                            starter: 'You <span class="vg-a">were</span> <span class="vg-v">violating</span> my plate! JOEY DOESN\'T SHARE FOOD!',
+                            directorFeedback: "Maximum drama reached! Perfect for the trailer."
+                        }
+                    ]
+                },
+                { 
+                    type: 'simulation', 
+                    scenario: 'Rachel\'s Gossip', 
+                    prompt: '"I heard you even guarded the dessert! What was going on in your head?"', 
+                    directorNote: "Use Past Continuous to describe your vigilance.",
+                    dramaLevel: 90,
+                    choices: [
+                        { 
+                            intent: 'Vigilant', 
+                            label: 'Observe Sarah', 
+                            starter: '<span class="vg-s">She</span> <span class="vg-a">was</span> <span class="vg-v">looking</span> at my cake with those hungry eyes, Rachel!',
+                            directorFeedback: "Suspense! Action in progress captured successfully."
+                        },
+                        { 
+                            intent: 'Strategic', 
+                            label: 'The Final Battle', 
+                            starter: '<span class="vg-s">We</span> <span class="vg-a">were</span> <span class="vg-v">fighting</span> over the last piece of chocolate cake!',
+                            directorFeedback: "Total chaos. The Past Continuous shines here."
+                        }
+                    ]
+                }
+            ],
+            arena: [
+                { type: 'arena', question: 'Describe Joey\'s date in your own words.', icon: 'fa-film', starter: 'They were having dinner and Joey was feeling... but then Sarah...' },
+                { type: 'arena', question: 'Were you sharing your food when you were a child?', icon: 'fa-baby', starter: 'When I was a child, I was/wasn\'t sharing my food because...' }
+            ]
+        };
+
+        let currentModule = null;
+        let currentStep = 0;
+        let correctAnswers = 0;
+        let totalXP = 1240;
+
+        function initSession(moduleKey) {
+            currentModule = database[moduleKey];
+            currentStep = 0;
+            correctAnswers = 0;
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('exercise-overlay').classList.remove('hidden');
+            document.getElementById('module-tag').innerText = `SEASON 01: ${moduleKey.toUpperCase()}`;
+            renderStep();
+        }
+
+        function renderStep() {
+            const ex = currentModule[currentStep];
+            const content = document.getElementById('exercise-content');
+            const progress = (currentStep / currentModule.length) * 100;
+            
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('module-sub').innerText = `${ex.type.toUpperCase()} UNIT 0${currentStep + 1}`;
+            document.getElementById('feedback-tray').innerHTML = '';
+            content.innerHTML = '';
+
+            if (ex.type === 'radar') renderRadar(ex);
+            if (ex.type === 'syntax') renderSyntax(ex);
+            if (ex.type === 'bug') renderBug(ex);
+            if (ex.type === 'simulation') renderSimulation(ex);
+            if (ex.type === 'arena') renderArena(ex);
+        }
+
+        function renderRadar(ex) {
+            const container = document.getElementById('exercise-content');
+            container.innerHTML = `
+                <div class="text-center w-full max-w-2xl animate-fade p-8 relative">
+                    <div class="scanner-line"></div>
+                    <div class="w-32 h-32 bg-zinc-900 rounded-none transform rotate-45 flex items-center justify-center mx-auto mb-20 border border-red-600 shadow-[0_0_40px_rgba(229,9,20,0.3)]">
+                        <i class="fa-solid ${ex.icon} text-5xl text-white transform -rotate-45"></i>
+                    </div>
+                    <h3 class="text-[10px] font-black text-red-600 uppercase tracking-[0.5em] mb-6 mono font-bold">${ex.question}</h3>
+                    <h4 class="text-3xl font-black italic mb-12 uppercase tracking-tighter text-white">"${ex.instruction}"</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                        ${ex.options.map((o) => `
+                            <button onclick="checkRadar('${o.status}')" class="option-btn uppercase tracking-widest text-[13px] italic group">
+                                <span class="group-hover:translate-x-2 transition-transform block">${o.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkRadar(status) {
+            const tray = document.getElementById('feedback-tray');
+            if (status === 'alive') {
+                correctAnswers++;
+                tray.innerHTML = '<span class="text-white bg-red-600 px-14 py-4 font-black italic uppercase tracking-tighter animate-bounce shadow-2xl">CONTEXT SYNCED</span>';
+                setTimeout(nextStep, 1500);
+            } else {
+                tray.innerHTML = '<span class="text-red-500 font-bold uppercase text-[11px] tracking-[0.5em] opacity-80">CONTINUITY GLITCH... RE-SCANNING</span>';
+            }
+        }
+
+        function renderSyntax(ex) {
+            const container = document.getElementById('exercise-content');
+            container.innerHTML = `
+                <div class="text-center w-full max-w-4xl animate-fade">
+                    <p class="mono text-[11px] text-red-600 mb-6 uppercase tracking-[0.6em] font-black">SCRIPT RECONSTRUCTION: "${ex.starter}"</p>
+                    <div id="build-zone" class="w-full min-h-[160px] bg-zinc-900/30 border border-white/5 rounded-none flex flex-wrap items-center justify-center gap-5 p-10 mb-12 shadow-inner">
+                        <p class="text-zinc-700 mono text-[10px] uppercase tracking-[0.5em] font-black italic">Select blocks to build the sentence</p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        ${ex.tiles.sort(() => Math.random() - 0.5).map(t => `
+                            <div onclick="addWord(this)" class="syntax-tile bg-zinc-900 text-white px-8 py-5 font-black uppercase italic text-sm tracking-tighter hover:bg-white hover:text-black select-none border border-white/10 transition-colors">${t}</div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-20 flex gap-5 justify-center">
+                        <button onclick="checkSyntax()" class="primary-action-btn">Assemble Rule <i class="fa-solid fa-puzzle-piece"></i></button>
+                        <button onclick="renderStep()" class="netflix-btn secondary">Restart</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addWord(el) {
+            const zone = document.getElementById('build-zone');
+            if (zone.querySelector('p')) zone.innerHTML = '';
+            const tile = document.createElement('div');
+            tile.className = "bg-emerald-600 text-white px-7 py-3 font-black uppercase italic text-sm animate-fade shadow-lg";
+            tile.innerText = el.innerText;
+            tile.onclick = () => { 
+                tile.remove(); 
+                el.style.opacity = '1'; 
+                el.style.pointerEvents = 'auto'; 
+                if (zone.children.length === 0) zone.innerHTML = '<p class="text-zinc-700 mono text-[10px] uppercase tracking-[0.5em] font-black italic">Select blocks to build the sentence</p>'; 
+            };
+            zone.appendChild(tile);
+            el.style.opacity = '0.05';
+            el.style.pointerEvents = 'none';
+        }
+
+        function checkSyntax() {
+            const ex = currentModule[currentStep];
+            const sentence = Array.from(document.getElementById('build-zone').children).map(c => c.innerText).join(' ');
+            if (sentence.trim() === ex.target) {
+                correctAnswers++;
+                document.getElementById('feedback-tray').innerHTML = '<span class="text-white bg-emerald-600 px-14 py-4 font-black italic uppercase animate-pulse shadow-2xl">SEQUENCE VERIFIED</span>';
+                setTimeout(nextStep, 1500);
+            } else {
+                document.getElementById('feedback-tray').innerHTML = '<span class="text-zinc-600 uppercase text-[11px] tracking-widest font-black">SYNC FAILED: CHECK WAS/WERE + ING</span>';
+            }
+        }
+
+        function renderBug(ex) {
+            const container = document.getElementById('exercise-content');
+            const words = ex.sentence.split(' ');
+            container.innerHTML = `
+                <div class="text-center animate-fade">
+                    <h3 class="text-xs font-black mb-24 uppercase tracking-[0.7em] text-red-600">Detect the Continuity Glitch:</h3>
+                    <div class="flex flex-wrap justify-center gap-10">
+                        ${words.map(w => `<div onclick="checkBug(this, '${ex.target}', '${ex.feedback}')" class="bg-zinc-900 px-12 py-10 rounded-none border border-white/5 text-4xl font-black italic hover:border-red-600 transition-all uppercase text-white hover:bg-white hover:text-black cursor-pointer shadow-lg">${w}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkBug(el, target, feedback) {
+            const tray = document.getElementById('feedback-tray');
+            const cleanWord = el.innerText.replace(/[.,]/g, '').toLowerCase();
+            const targetClean = target.toLowerCase();
+            
+            if (cleanWord === targetClean || el.innerText === target) {
+                correctAnswers++;
+                el.classList.add('bg-red-600', 'ring-8', 'ring-red-600/10', 'text-white');
+                tray.innerHTML = `<div class="bg-white text-black p-10 font-black text-xs uppercase tracking-tighter shadow-2xl animate-fade max-w-2xl border-l-8 border-red-600 italic shadow-[0_0_50px_rgba(255,255,255,0.1)]">${feedback}</div>`;
+                setTimeout(nextStep, 5000);
+            } else {
+                tray.innerHTML = `<span class="text-zinc-800 uppercase text-[11px] tracking-[0.5em] font-black">SAFE SECTOR. NO ERROR FOUND.</span>`;
+            }
+        }
+
+        function renderSimulation(ex) {
+            const container = document.getElementById('exercise-content');
+            container.innerHTML = `
+                <div class="w-full max-w-4xl bg-zinc-950 border border-white/10 shadow-2xl overflow-hidden animate-fade">
+                    <div class="bg-red-600 p-3 mono text-[10px] font-black text-center uppercase tracking-[0.7em] text-white italic">DIRECTOR LAB: DIALOGUE TREE</div>
+                    <div class="p-10">
+                        <div class="flex justify-between items-start mb-10">
+                            <div class="flex items-center gap-6">
+                                <div class="w-20 h-20 bg-zinc-900 flex items-center justify-center border border-white/10 shadow-lg relative">
+                                    <i class="fa-solid fa-clapperboard text-red-600 text-3xl"></i>
+                                    <div class="absolute -top-2 -right-2 bg-red-600 text-[8px] px-1 font-bold">REC</div>
+                                </div>
+                                <div>
+                                    <p class="mono text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black mb-1 italic">Social Context Sync</p>
+                                    <h4 class="text-3xl font-black italic uppercase tracking-tighter text-white">${ex.scenario}</h4>
+                                </div>
+                            </div>
+                            <div class="w-48">
+                                <p class="text-[9px] text-gray-500 uppercase font-black mb-1">Drama Meter</p>
+                                <div class="drama-meter-bg">
+                                    <div class="drama-meter-fill" style="width: ${ex.dramaLevel}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                            <!-- Director Monitor -->
+                            <div class="bg-black p-8 border border-white/5 rounded relative">
+                                <div class="absolute top-2 left-2 text-[8px] text-zinc-700 mono">MONITOR_01</div>
+                                <p class="text-zinc-400 text-xs mb-4 uppercase font-bold tracking-widest">Incoming Dialogue:</p>
+                                <div class="bg-zinc-900 p-6 italic text-2xl text-white subtitle-box leading-tight rounded-sm border-l-4 border-red-600">
+                                     "${ex.prompt}"
+                                </div>
+                                <div class="mt-6 p-4 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-bold uppercase tracking-widest">
+                                    <i class="fa-solid fa-circle-info mr-2"></i> Director's Note: ${ex.directorNote}
+                                </div>
+                            </div>
+
+                            <!-- Decision Phase -->
+                            <div id="decision-phase" class="flex flex-col justify-center">
+                                <p class="mono text-[10px] text-zinc-500 mb-6 uppercase text-center font-black tracking-[0.4em]">Choose Joey's Intent:</p>
+                                <div class="space-y-4">
+                                    ${ex.choices.map((c, i) => `
+                                        <div onclick="selectIntent(${i})" class="bg-zinc-900 p-5 rounded-none hover:bg-white hover:text-black transition-all text-left border border-white/5 cursor-pointer group flex items-center gap-4">
+                                            <div class="w-8 h-8 flex items-center justify-center bg-black text-white font-black italic text-xs group-hover:bg-red-600 transition-colors">${i+1}</div>
+                                            <div>
+                                                <p class="font-black text-[12px] uppercase italic group-hover:text-red-600 transition-colors">${c.intent}</p>
+                                                <p class="text-[9px] uppercase font-bold opacity-40 group-hover:opacity-100 tracking-widest">${c.label}</p>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Recording Phase -->
+                            <div id="speaking-phase" class="hidden lg:col-span-1 flex flex-col justify-center animate-fade">
+                                <div class="p-8 bg-emerald-600/5 border border-emerald-600/20 rounded-none mb-10 text-center relative overflow-hidden">
+                                    <div class="absolute top-0 left-0 bg-emerald-600 text-[8px] px-2 font-bold text-black">SCRIPT READY</div>
+                                    <p class="mono text-[10px] text-emerald-600 uppercase mb-4 font-black tracking-[0.5em]">Speaking Starter:</p>
+                                    <p id="starter-text" class="text-3xl font-black italic tracking-tighter text-white leading-tight"></p>
+                                </div>
+                                <button onclick="nextStep(true)" class="w-full primary-action-btn animate-pulse-glow justify-center py-7">
+                                    <i class="fa-solid fa-microphone-lines text-2xl"></i> RECORD DIALOGUE
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Director Feedback -->
+                        <div id="director-feedback-box" class="mt-10 hidden animate-fade">
+                            <div class="bg-zinc-900 p-4 border border-zinc-800 flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-white font-black italic">D</div>
+                                <p id="director-feedback-text" class="text-xs italic text-gray-300"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectIntent(index) {
+            const ex = currentModule[currentStep];
+            const choice = ex.choices[index];
+            document.getElementById('decision-phase').classList.add('hidden');
+            const speakingPhase = document.getElementById('speaking-phase');
+            speakingPhase.classList.remove('hidden');
+            
+            document.getElementById('starter-text').innerHTML = choice.starter;
+            document.getElementById('director-feedback-box').classList.remove('hidden');
+            document.getElementById('director-feedback-text').innerText = `"${choice.directorFeedback}"`;
+            
+            document.getElementById('feedback-tray').innerHTML = '<span class="text-red-600 font-black text-2xl italic uppercase tracking-[0.4em] animate-pulse">RECORDING... APPLY "ONE PLUS ONE" RULE NOW</span>';
+        }
+
+        function renderArena(ex) {
+            const container = document.getElementById('exercise-content');
+            container.innerHTML = `
+                <div class="text-center max-w-3xl animate-fade">
+                    <div class="w-40 h-40 bg-zinc-900 rounded-none transform rotate-45 flex items-center justify-center mx-auto mb-24 border border-white/20 shadow-2xl">
+                        <i class="fa-solid ${ex.icon} text-6xl text-red-600 transform -rotate-45"></i>
+                    </div>
+                    <h3 class="text-6xl font-black italic mb-20 tracking-tighter uppercase leading-[1.1] text-white">"${ex.question}"</h3>
+                    
+                    <div class="flex flex-col items-center gap-10">
+                        <button onclick="toggleArenaStarter()" class="netflix-btn rounded-none px-24 py-7 border-2 border-red-600/30 hover:border-red-600 shadow-2xl uppercase tracking-[0.3em] text-xs">
+                            <i class="fa-solid fa-headset mr-2"></i> Call Production Assistant
+                        </button>
+                        
+                        <div id="arena-starter" class="hidden p-14 bg-zinc-900/95 rounded-none border border-red-600/40 italic text-4xl font-black tracking-tighter text-red-500 shadow-2xl animate-fade">
+                            "${ex.starter}"
+                        </div>
+                        
+                        <button onclick="nextStep(true)" class="primary-action-btn animate-pulse-glow px-20 py-8 mt-10">
+                            Sync Complete: Submit Audio <i class="fa-solid fa-cloud-arrow-up ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleArenaStarter() {
+            const el = document.getElementById('arena-starter');
+            el.classList.toggle('hidden');
+        }
+
+        function nextStep(isAutoCorrect = false) {
+            if (isAutoCorrect) correctAnswers++;
+            currentStep++;
+            if (currentStep < currentModule.length) {
+                renderStep();
+            } else {
+                finishSession();
+            }
+        }
+
+        function finishSession() {
+            const accuracy = Math.round((correctAnswers / currentModule.length) * 100);
+            const xp = correctAnswers * 100;
+            totalXP += xp;
+            document.getElementById('exercise-overlay').classList.add('hidden');
+            document.getElementById('completion-overlay').classList.remove('hidden');
+            document.getElementById('final-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('final-xp').innerText = `+${xp}`;
+            document.getElementById('total-xp-display').innerText = totalXP.toLocaleString();
+        }
+
+        function exitSession() {
+            document.getElementById('exercise-overlay').classList.add('hidden');
+            document.getElementById('completion-overlay').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.style.background = '#050505';
+                nav.style.paddingTop = '1rem';
+                nav.style.paddingBottom = '1rem';
+                nav.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+            } else {
+                nav.style.background = 'linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%)';
+                nav.style.paddingTop = '1.5rem';
+                nav.style.paddingBottom = '1.5rem';
+                nav.style.borderBottom = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
